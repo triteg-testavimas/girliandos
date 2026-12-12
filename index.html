@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a14">
+<title>Girliandos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1a14;--card:#17261d;--card2:#1e3226;--line:#2c4635;--txt:#eef5ef;--mut:#9db7a5;--acc:#e8b04a;--red:#e2574c;--grn:#4fbf7a;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;font-weight:600;flex:1}
+main{padding:12px 14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row>label{color:var(--mut);font-size:14px;min-width:84px}
+.grow{flex:1}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer;min-height:42px}
+button.pri{background:var(--acc);color:#231a05;border-color:var(--acc);font-weight:600}
+button.dan{color:var(--red)}
+button.on{outline:2px solid var(--acc)}
+button:disabled{opacity:.45}
+select,input[type=text],input[type=number],textarea{background:#0c150f;border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:42px}
+textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,monospace}
+input[type=color]{width:52px;height:42px;padding:2px;border:1px solid var(--line);border-radius:10px;background:#0c150f}
+input[type=range]{flex:1;accent-color:var(--acc);min-width:120px}
+.dot{width:10px;height:10px;border-radius:50%;background:#56645b;display:inline-block}
+.dot.ok{background:var(--grn)}.dot.busy{background:var(--acc)}.dot.err{background:var(--red)}
+.mut{color:var(--mut);font-size:14px}
+.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b130e;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mut);padding:10px 2px 12px;font-size:13px;min-height:62px}
+nav button b{display:block;font-size:20px;line-height:1.2}
+nav button.act{color:var(--acc)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#26392d;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:none;z-index:7}
+#toast.err{border-color:var(--red)}
+canvas{width:100%;touch-action:none;background:#08100b;border-radius:12px;border:1px solid var(--line);display:block}
+.log{background:#08100b;border:1px solid var(--line);border-radius:10px;padding:8px;height:240px;overflow:auto;font:12px/1.35 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all}
+details summary{cursor:pointer;color:var(--mut);margin-top:6px}
+.banner{background:#3a2a10;border:1px solid var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}
+.step{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card2)}
+.act-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;padding-top:6px;border-top:1px dashed var(--line)}
+.act-row select,.act-row input{min-height:38px;padding:6px 8px}
+.hidden{display:none!important}
+.playing{border-color:var(--acc)}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:6px 0}
+code{background:#0c150f;border-radius:5px;padding:1px 5px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Girliandos</h1><span id="hdrExtra"></span></header>
+<main id="view"></main>
+<div id="toast"></div>
+<nav>
+  <button data-tab="devices" class="act"><b>💡</b>Girliandos</button>
+  <button data-tab="paint"><b>🎨</b>Piešimas</button>
+  <button data-tab="scenes"><b>🎬</b>Scenarijai</button>
+  <button data-tab="lab"><b>🔬</b>Tyrimas</button>
+</nav>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
