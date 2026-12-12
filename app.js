@@ -174,8 +174,15 @@ async function addGarland() {
   if (!navigator.bluetooth) return toast('Ši naršyklė nepalaiko Bluetooth – atidaryk per Chrome', true);
   let device;
   try {
-    device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: OPTIONAL_SERVICES, optionalManufacturerData: [IDEAL.ADVERT_COMPANY] });
-  } catch (e) { if (e.name !== 'NotFoundError') toast(errMsg(e), true); return; }
+    if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability()))
+      return toast('Bluetooth nepasiekiamas: įjunk telefono Bluetooth ir leisk Chrome naudoti „Įrenginiai netoliese“ bei vietą.', true, 8000);
+    try {
+      device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: OPTIONAL_SERVICES, optionalManufacturerData: [IDEAL.ADVERT_COMPANY] });
+    } catch (e) {
+      if (e.name !== 'TypeError') throw e;
+      device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: OPTIONAL_SERVICES });
+    }
+  } catch (e) { btError(e); return; }
   let g = byId(device.id);
   if (!g) {
     const cfg = { id: device.id, name: device.name || 'Be pavadinimo', alias: '', kind: 'auto' };
@@ -213,6 +220,17 @@ async function readAdvert(g) {
       if (info.ledCount) ic.ledCount = Math.min(400, info.ledCount);
     }
   } catch (e) { /* nepalaikoma – tipas bus nustatytas pagal programinę įrangą */ }
+}
+/** Bluetooth klaidų paaiškinimai (atšaukimas nerodomas). */
+function btError(e) {
+  const m = errMsg(e);
+  if (/cancel/i.test(m)) return;
+  let hint = '';
+  if (/adapter|not available|unavailable/i.test(m)) hint = ' – įjunk Bluetooth ir vietos nustatymą.';
+  else if (/permission|denied|NotAllowed/i.test(m + e.name)) hint = ' – Chrome nustatymuose leisk „Įrenginiai netoliese“ ir vietą.';
+  else if (/gesture/i.test(m)) hint = ' – paspausk mygtuką dar kartą.';
+  toast(`Bluetooth klaida: ${m}${hint}`, true, 9000);
+  labLog('Bluetooth klaida: ' + e.name + ': ' + m);
 }
 async function connectGarland(g) {
   try {
@@ -260,6 +278,13 @@ function renderDevices() {
   const v = document.getElementById('view'); v.innerHTML = '';
   if (!navigator.bluetooth) v.append(el('div', { class: 'banner' },
     'Ši naršyklė nepalaiko Web Bluetooth. Atidaryk programėlę per Chrome telefone (adresas turi prasidėti https://).'));
+  const diag = el('div', { class: 'mut', id: 'btDiag' }, 'Tikrinamas Bluetooth…');
+  v.append(diag);
+  (async () => {
+    if (!navigator.bluetooth) { diag.textContent = '❌ Naršyklė nepalaiko Bluetooth. Atidaryk šį adresą Chrome programėlėje.'; return; }
+    let av = null; try { av = navigator.bluetooth.getAvailability ? await navigator.bluetooth.getAvailability() : null; } catch (e) { /* */ }
+    diag.textContent = av === false ? '❌ Bluetooth nepasiekiamas – įjunk Bluetooth ir leisk Chrome „Įrenginiai netoliese“.' : '✅ Bluetooth pasiekiamas' + (window.isSecureContext ? '' : ' (bet puslapis ne https!)');
+  })();
   v.append(el('div', { class: 'row' },
     el('button', { class: 'pri grow', onclick: addGarland }, '+ Pridėti girliandą'),
     G.length ? el('button', { onclick: () => Promise.all(G.map(g => !g.connected && connectGarland(g))) }, 'Prijungti visas') : null));
@@ -682,7 +707,7 @@ async function labConnect() {
     await labDev.gatt.connect();
     labLog('Prisijungta');
     renderLab();
-  } catch (e) { if (e.name !== 'NotFoundError') toast(errMsg(e), true); }
+  } catch (e) { btError(e); }
 }
 async function labTree(box) {
   box.innerHTML = '';
